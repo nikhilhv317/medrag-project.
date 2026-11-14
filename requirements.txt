@@ -1,33 +1,36 @@
+# Pinned to the versions the project was tested with (Python 3.13).
+# Install PyTorch first for your hardware (see README), then: pip install -r requirements.txt
+
 # Core
-numpy
-pandas
-pyarrow
-tabulate
-pydantic-settings
-python-dotenv
-tqdm
-faker
-rapidfuzz
+numpy==2.5.4
+pandas==3.1.0
+pyarrow==26.0.0
+tabulate==0.10.0
+pydantic-settings==2.16.2
+python-dotenv==1.2.4
+tqdm==4.70.1
+faker==40.44.0
+rapidfuzz==3.14.6
 
 # Database
-psycopg[binary]
+psycopg[binary]==3.3.6
 
 # Indexing / retrieval
-faiss-cpu
-bm25s
-PyStemmer
-sentence-transformers
+faiss-cpu==1.15.1
+bm25s==0.3.16
+PyStemmer==3.1.0
+sentence-transformers==6.2.0
 
 # Providers (only the ones you use need API keys)
-httpx
-openai
-anthropic
-google-genai
-boto3
+httpx==0.28.1
+openai==3.41.0
+anthropic==2.3.0
+google-genai==2.34.0
+boto3==1.43.121
 
 # UI / tests
-fastapi
-uvicorn
-streamlit
-pytest
-defusedxml
+fastapi==0.162.0
+uvicorn==0.54.0
+streamlit==1.66.1
+pytest==9.2.0
+defusedxml==0.7.1

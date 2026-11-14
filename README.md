@@ -138,7 +138,25 @@ Notes:
 - API providers read their keys from `.env` (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`). Claude requests enable server-side refusal fallback.
 - Embedding time on CPU: about 100k chunks with `bge-small` takes 10-20 minutes. Rebuilds after a data change only embed what changed.
 
-## Latest results (2026-10-27)
+## Current results (2026-10-31)
+
+Full index, current default (hybrid + MedCPT reranker, `dense_weight=0.5`), 258 questions with a known gold record, RTX 4050 GPU (details in `END_TO_END_REPORT.md` §13 and `PROJECT_REPORT.md` §20.10):
+
+| | MRR@8 | Recall@8 | nDCG@8 |
+|---|---:|---:|---:|
+| All questions | **0.952** | **0.984** | **0.960** |
+| Easy / hard / documents | 1.000 / 0.924 / 0.921 | | |
+
+Document questions after the "CAT scan" fix: MRR 0.946. Answers (8 models × 54 questions, LLM judge, `END_TO_END_REPORT.md` §17):
+Gemini 3 Flash preview 96% correct, Gemini 3.5 Flash 94%, NVIDIA Nemotron 3.5 Super 94%, Gemini Flash-Lite 93%, Nemotron Lightning 89%,
+qwen3:1.7b 78%, qwen2.5:3b 67%. Whole-record context gives 93% correct against 83% for single chunks.
+
+The test questions are generated from the same synthetic data as the records, so these scores are an upper bound;
+real clinical wording needs validation on governed real data.
+
+## Earlier results and ablations (2026-10-27)
+
+These are the first full-index runs (before the `doc_semantic` test fix, the filter-order fix and `dense_weight=0.5`); they are kept for the ablations.
 
 20,000 patients, 89,868 studies, 3,878 Open-i reports, 2,333 MTSamples transcriptions, 121,335 chunks. `BAAI/bge-small-en-v1.5` embeddings, CPU only.
 The first index build took 2 h 50 min. Adding Open-i re-embedded only 7,428 chunks (12 min), and MTSamples 10,749 (50 min).
@@ -255,3 +273,9 @@ tests/                    offline end-to-end test (pytest)
 ```
 
 The data is synthetic. This is a research and decision-support prototype, not a medical device.
+
+## License
+
+Code: MIT (see `LICENSE`). Data keeps its own terms: Open-i reports are CC BY-NC-ND 4.0 (non-commercial, attribution),
+MTSamples is used for research and testing only, and the generated patients are synthetic. Tests run on every push
+(GitHub Actions, `.github/workflows/tests.yml`).
