@@ -1,0 +1,68 @@
+[
+ {
+  "config": "parent-child + BGE-M3 dense + sparse + BM25",
+  "split": "val",
+  "covidqa": {
+   "ndcg10": 0.8487,
+   "recall10": 0.9523,
+   "mrr10": 0.8161,
+   "evidence5": 0.8361,
+   "ndcg10_ci": [
+    0.824,
+    0.873
+   ],
+   "n": 482,
+   "ms_per_query": 16.5,
+   "evidence5_ci": [
+    0.803,
+    0.867
+   ]
+  },
+  "bioasq": {
+   "ndcg10": 0.7644,
+   "recall10": 0.7233,
+   "mrr10": 0.8643,
+   "ndcg10_ci": [
+    0.732,
+    0.795
+   ],
+   "n": 300,
+   "ms_per_query": 100.2
+  },
+  "key": "p5",
+  "wall_s": 75
+ },
+ {
+  "config": "parent-child + BGE-M3 dense + sparse + BM25 + MedCPT rerank",
+  "split": "val",
+  "covidqa": {
+   "ndcg10": 0.8653,
+   "recall10": 0.9606,
+   "mrr10": 0.835,
+   "evidence5": 0.8734,
+   "ndcg10_ci": [
+    0.843,
+    0.889
+   ],
+   "n": 482,
+   "ms_per_query": 97.5,
+   "evidence5_ci": [
+    0.844,
+    0.9
+   ]
+  },
+  "bioasq": {
+   "ndcg10": 0.7954,
+   "recall10": 0.7546,
+   "mrr10": 0.8725,
+   "ndcg10_ci": [
+    0.767,
+    0.825
+   ],
+   "n": 300,
+   "ms_per_query": 81.7
+  },
+  "key": "p7",
+  "wall_s": 80
+ }
+]

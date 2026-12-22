@@ -1,0 +1,44 @@
+{
+ "oracle": {
+  "answerable": {
+   "n": 100,
+   "correct": 0.83,
+   "correct_ci": [
+    0.75,
+    0.9
+   ],
+   "partial": 0.03,
+   "wrong": 0.05,
+   "refused": 0.09,
+   "answer_recall_mean": 0.77,
+   "median_seconds": 2.7,
+   "retried": 0.22,
+   "evidence_in_context": 1.0,
+   "refused_when_evidence_present": 0.09
+  }
+ },
+ "rag": {
+  "answerable": {
+   "n": 100,
+   "correct": 0.81,
+   "correct_ci": [
+    0.73,
+    0.88
+   ],
+   "partial": 0.03,
+   "wrong": 0.1,
+   "refused": 0.06,
+   "answer_recall_mean": 0.724,
+   "median_seconds": 5.3,
+   "retried": 0.16,
+   "evidence_in_context": 0.87,
+   "refused_when_evidence_present": 0.011
+  },
+  "unanswerable": {
+   "n": 60,
+   "refused": 0.433,
+   "answered_supported": 0.4,
+   "answered_unsupported": 0.167
+  }
+ }
+}

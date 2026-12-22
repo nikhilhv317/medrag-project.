@@ -1,0 +1,178 @@
+[
+ {
+  "config": "recursive 200 + bge-small dense (baseline)",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.7048,
+   "recall10": 0.8308,
+   "mrr10": 0.6647,
+   "evidence5": 0.551,
+   "ndcg10_ci": [
+    0.678,
+    0.732
+   ],
+   "n": 804,
+   "ms_per_query": 3.4,
+   "evidence5_ci": [
+    0.516,
+    0.585
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3545,
+   "recall10": 0.1681,
+   "mrr10": 0.5403,
+   "ndcg10_ci": [
+    0.319,
+    0.391
+   ],
+   "n": 323,
+   "ms_per_query": 3.1
+  },
+  "bioasq": {
+   "ndcg10": 0.6819,
+   "recall10": 0.6518,
+   "mrr10": 0.778,
+   "ndcg10_ci": [
+    0.661,
+    0.703
+   ],
+   "n": 1000,
+   "ms_per_query": 3.3
+  },
+  "key": "r0",
+  "wall_s": 211
+ },
+ {
+  "config": "recursive 200 + BM25 only",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.7629,
+   "recall10": 0.8682,
+   "mrr10": 0.7296,
+   "evidence5": 0.6567,
+   "ndcg10_ci": [
+    0.736,
+    0.787
+   ],
+   "n": 804,
+   "ms_per_query": 1.6,
+   "evidence5_ci": [
+    0.623,
+    0.69
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3177,
+   "recall10": 0.1469,
+   "mrr10": 0.5258,
+   "ndcg10_ci": [
+    0.284,
+    0.352
+   ],
+   "n": 323,
+   "ms_per_query": 5.2
+  },
+  "bioasq": {
+   "ndcg10": 0.7121,
+   "recall10": 0.6849,
+   "mrr10": 0.8064,
+   "ndcg10_ci": [
+    0.694,
+    0.732
+   ],
+   "n": 1000,
+   "ms_per_query": 12.7
+  },
+  "key": "r1",
+  "wall_s": 23
+ },
+ {
+  "config": "recursive 200 + bge-small + BM25",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.769,
+   "recall10": 0.8744,
+   "mrr10": 0.7354,
+   "evidence5": 0.6418,
+   "ndcg10_ci": [
+    0.745,
+    0.794
+   ],
+   "n": 804,
+   "ms_per_query": 4.3,
+   "evidence5_ci": [
+    0.609,
+    0.677
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3583,
+   "recall10": 0.1738,
+   "mrr10": 0.5604,
+   "ndcg10_ci": [
+    0.325,
+    0.393
+   ],
+   "n": 323,
+   "ms_per_query": 3.1
+  },
+  "bioasq": {
+   "ndcg10": 0.7333,
+   "recall10": 0.7118,
+   "mrr10": 0.8101,
+   "ndcg10_ci": [
+    0.715,
+    0.751
+   ],
+   "n": 1000,
+   "ms_per_query": 5.6
+  },
+  "key": "r2",
+  "wall_s": 18
+ },
+ {
+  "config": "parent-child + bge-small + BM25",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.7646,
+   "recall10": 0.8818,
+   "mrr10": 0.7276,
+   "evidence5": 0.7425,
+   "ndcg10_ci": [
+    0.739,
+    0.791
+   ],
+   "n": 804,
+   "ms_per_query": 4.5,
+   "evidence5_ci": [
+    0.711,
+    0.772
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3579,
+   "recall10": 0.1736,
+   "mrr10": 0.5601,
+   "ndcg10_ci": [
+    0.324,
+    0.393
+   ],
+   "n": 323,
+   "ms_per_query": 4.3
+  },
+  "bioasq": {
+   "ndcg10": 0.7348,
+   "recall10": 0.7106,
+   "mrr10": 0.8134,
+   "ndcg10_ci": [
+    0.717,
+    0.752
+   ],
+   "n": 1000,
+   "ms_per_query": 8.9
+  },
+  "key": "p2",
+  "wall_s": 168
+ }
+]

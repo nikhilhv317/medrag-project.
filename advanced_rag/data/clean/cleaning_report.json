@@ -1,0 +1,41 @@
+{
+  "rules": {
+    "bioasq: gold ids missing from corpus": 12951,
+    "bioasq: near-duplicate docs dropped": 10,
+    "bioasq: passages dropped, under 5 words": 12244,
+    "bioasq: questions dropped, no gold passage left": 333,
+    "bioasq: questions re-pointed to a kept duplicate": 13,
+    "covidqa: texts changed by cleaning": 104,
+    "docs before dedupe": 31757,
+    "nfcorpus: near-duplicate docs dropped": 40,
+    "nfcorpus: questions re-pointed to a kept duplicate": 88,
+    "nfcorpus: test queries": 323
+  },
+  "docs": {
+    "bioasq": 27967,
+    "covidqa": 147,
+    "nfcorpus": 3593
+  },
+  "questions": {
+    "bioasq": {
+      "test": 1000,
+      "train": 300,
+      "val": 300
+    },
+    "covidqa": {
+      "test": 804,
+      "train": 733,
+      "val": 482
+    },
+    "nfcorpus": {
+      "test": 323,
+      "train": 0,
+      "val": 0
+    }
+  },
+  "covidqa licences": {
+    "cc-by": 137,
+    "unknown": 6,
+    "cc0": 4
+  }
+}

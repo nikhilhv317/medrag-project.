@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+bin/qdrant.exe
+qdrant_storage/
+data/raw/
+data/chunks/
+logs_*.txt
+env_before.txt
+env_after.txt
+data/clean/*.parquet
+.qdrant-initialized

@@ -1,0 +1,134 @@
+[
+ {
+  "config": "parent-child + BGE-M3 dense",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.7661,
+   "recall10": 0.8632,
+   "mrr10": 0.7351,
+   "evidence5": 0.7649,
+   "ndcg10_ci": [
+    0.738,
+    0.791
+   ],
+   "n": 804,
+   "ms_per_query": 3.9,
+   "evidence5_ci": [
+    0.731,
+    0.794
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3218,
+   "recall10": 0.1543,
+   "mrr10": 0.528,
+   "ndcg10_ci": [
+    0.289,
+    0.355
+   ],
+   "n": 323,
+   "ms_per_query": 4.0
+  },
+  "bioasq": {
+   "ndcg10": 0.6862,
+   "recall10": 0.6487,
+   "mrr10": 0.7969,
+   "ndcg10_ci": [
+    0.665,
+    0.706
+   ],
+   "n": 1000,
+   "ms_per_query": 5.6
+  },
+  "key": "p3",
+  "wall_s": 1237
+ },
+ {
+  "config": "parent-child + BGE-M3 dense + sparse",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.7934,
+   "recall10": 0.8955,
+   "mrr10": 0.7603,
+   "evidence5": 0.8022,
+   "ndcg10_ci": [
+    0.768,
+    0.818
+   ],
+   "n": 804,
+   "ms_per_query": 5.0,
+   "evidence5_ci": [
+    0.772,
+    0.83
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3178,
+   "recall10": 0.1528,
+   "mrr10": 0.5275,
+   "ndcg10_ci": [
+    0.285,
+    0.352
+   ],
+   "n": 323,
+   "ms_per_query": 4.4
+  },
+  "bioasq": {
+   "ndcg10": 0.7113,
+   "recall10": 0.6795,
+   "mrr10": 0.8047,
+   "ndcg10_ci": [
+    0.691,
+    0.731
+   ],
+   "n": 1000,
+   "ms_per_query": 6.2
+  },
+  "key": "p4",
+  "wall_s": 17
+ },
+ {
+  "config": "parent-child + BGE-M3 dense + sparse + BM25",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.8223,
+   "recall10": 0.903,
+   "mrr10": 0.7962,
+   "evidence5": 0.8221,
+   "ndcg10_ci": [
+    0.799,
+    0.845
+   ],
+   "n": 804,
+   "ms_per_query": 5.8,
+   "evidence5_ci": [
+    0.796,
+    0.847
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3414,
+   "recall10": 0.1665,
+   "mrr10": 0.5545,
+   "ndcg10_ci": [
+    0.307,
+    0.376
+   ],
+   "n": 323,
+   "ms_per_query": 9.1
+  },
+  "bioasq": {
+   "ndcg10": 0.7466,
+   "recall10": 0.7158,
+   "mrr10": 0.825,
+   "ndcg10_ci": [
+    0.728,
+    0.765
+   ],
+   "n": 1000,
+   "ms_per_query": 15.7
+  },
+  "key": "p5",
+  "wall_s": 29
+ }
+]

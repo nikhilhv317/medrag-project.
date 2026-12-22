@@ -1,0 +1,90 @@
+[
+ {
+  "config": "parent-child + BGE-M3 dense + sparse + BM25 + MedCPT rerank",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.7844,
+   "recall10": 0.903,
+   "mrr10": 0.746,
+   "evidence5": 0.796,
+   "ndcg10_ci": [
+    0.759,
+    0.809
+   ],
+   "n": 804,
+   "ms_per_query": 93.3,
+   "evidence5_ci": [
+    0.765,
+    0.825
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3584,
+   "recall10": 0.1756,
+   "mrr10": 0.5784,
+   "ndcg10_ci": [
+    0.326,
+    0.391
+   ],
+   "n": 323,
+   "ms_per_query": 90.0
+  },
+  "bioasq": {
+   "ndcg10": 0.782,
+   "recall10": 0.7524,
+   "mrr10": 0.8458,
+   "ndcg10_ci": [
+    0.764,
+    0.799
+   ],
+   "n": 1000,
+   "ms_per_query": 99.3
+  },
+  "key": "p7",
+  "wall_s": 248
+ },
+ {
+  "config": "parent-child + Qwen3-Embedding + BM25",
+  "split": "test",
+  "covidqa": {
+   "ndcg10": 0.7877,
+   "recall10": 0.8955,
+   "mrr10": 0.753,
+   "evidence5": 0.7923,
+   "ndcg10_ci": [
+    0.763,
+    0.811
+   ],
+   "n": 804,
+   "ms_per_query": 12.4,
+   "evidence5_ci": [
+    0.764,
+    0.818
+   ]
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3614,
+   "recall10": 0.1735,
+   "mrr10": 0.5771,
+   "ndcg10_ci": [
+    0.327,
+    0.395
+   ],
+   "n": 323,
+   "ms_per_query": 15.0
+  },
+  "bioasq": {
+   "ndcg10": 0.753,
+   "recall10": 0.7248,
+   "mrr10": 0.8287,
+   "ndcg10_ci": [
+    0.736,
+    0.771
+   ],
+   "n": 1000,
+   "ms_per_query": 19.6
+  },
+  "key": "p6",
+  "wall_s": 1787
+ }
+]
