@@ -65,6 +65,13 @@ def _healthy() -> bool:
         return False
 
 
+def check_folder() -> None:
+    """Windows limits a full path to 260 characters, and Qdrant's own files need up to about 175 of them."""
+    if os.name == "nt" and len(str(ROOT)) > 80:
+        raise RuntimeError(f"This folder's path is too long for Windows ({len(str(ROOT))} characters): {ROOT}\n"
+                           "Move the project to a short folder such as C:\\medrag and run the setup again.")
+
+
 def ensure_qdrant() -> None:
     """Use the running Qdrant, or start one that listens on this computer only and stops with this program."""
     if _healthy():
@@ -105,6 +112,7 @@ def run(llm: bool = True) -> None:
     def step(text: str) -> None:
         print(f"[setup] {text}", flush=True)
 
+    check_folder()
     if llm:
         step(f"answer model {LLM_MODEL}")
         _ollama()

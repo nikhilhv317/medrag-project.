@@ -79,19 +79,24 @@ answers.
 
 ## Run it
 
+New computer: run `install.py` in the main folder of the repository ([setup guide](../docs/SETUP_GUIDE.md)). It installs
+the packages and runs `python -m arag setup`, which downloads Qdrant, COVID-QA and the models, rebuilds the documents and
+chunks, and loads the ready-made vectors from `data/vectors/`. Every command below starts Qdrant itself if it is not running.
+
 ```bash
-# Python 3.13 environment with CUDA PyTorch, then the packages in requirements.txt
-./bin/start_qdrant.sh                      # Qdrant 1.20.1, Windows build: download qdrant.exe into bin/ first
-ollama pull qwen3.5:4b
-python -m arag data                        # clean, dedupe, validate, split
-python -m arag chunks                      # recursive and parent-child chunk sets
+python -m arag web                         # web page on http://127.0.0.1:8100, this computer only
+python -m arag ask "How is TIV administered?"             # all documents; --dataset covidqa|bioasq|nfcorpus for one
 python -m arag bench r0 r2 p2 p5           # retrieval comparison (keys in arag/bench.py)
 python -m arag answers run1                # answer evaluation (needs NVIDIA_API_KEY in .env for the judge)
-python -m arag ask "How is TIV administered?"
-python -m arag web                         # web page on http://127.0.0.1:8100, this computer only
 python -m pytest -q                        # offline tests
 ```
 
-The datasets are not in git. Download these files into `data/raw/` first (names are in `arag/data.py`).
+Rebuild everything from the raw files: `python -m arag data`, then `python -m arag chunks`.
+
+The web page and `ask` search all three collections by default. On validation questions this finds the right document in the
+top 5 for 82.8% of COVID-QA questions (89.6% inside its own collection) and 94.0% of BioASQ questions (93.7%).
+
+COVID-QA is not in git because 6 of its 147 papers have no stated licence; the setup downloads the publisher's copy and
+checks that it is identical.
 
 Keys live only in a git-ignored `.env`. The judge and the DSPy prompt writer (the same remote model) see only public data.

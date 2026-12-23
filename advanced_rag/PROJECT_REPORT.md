@@ -19,7 +19,8 @@ or an honest refusal, running on one laptop (RTX 4050, 6 GB). Only the evaluatio
 | Query rewrite fix | Done | Evidence reaches the model for 106 of 150 test questions, up from 99 |
 | Contextual retrieval, DSPy prompt | Tried, not adopted | About as many correct answers, but twice as many unsupported ones |
 | Prompt-injection tests | Done | Planted text reached the user in 1 of 250 tries, inside a quote |
-| Web page | Done | `python -m arag web`, on this computer only |
+| Web page | Done | `python -m arag web`, on this computer only. Searches all documents by default |
+| Setup on a new computer | Done | One command, `install.py`; search vectors are included |
 | Hand-check of the judge | **Waiting for a person** | The 50-answer sheet is ready |
 
 **It does not yet meet the "no hallucination" goal.** In the test runs, 16% of answers to answerable questions were

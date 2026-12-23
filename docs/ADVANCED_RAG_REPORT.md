@@ -1,3 +1,4 @@
-# Advanced local RAG: project report
+# Advanced RAG report
 
-The report now sits next to the code: [advanced_rag/PROJECT_REPORT.md](../advanced_rag/PROJECT_REPORT.md).
+Short version for both projects: [REPORT.md](REPORT.md).
+Every table: [advanced_rag/PROJECT_REPORT.md](../advanced_rag/PROJECT_REPORT.md).

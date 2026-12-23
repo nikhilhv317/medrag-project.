@@ -4,14 +4,16 @@ Retrieval-augmented question answering over hospital imaging records (synthetic 
 chest X-ray reports + MTSamples transcriptions). Repo: https://github.com/nikhilhv317/medrag-project. (the name ends in a dot; branch main;
 remote `origin` = `https://github.com/nikhilhv317/medrag-project..git`). Push and pull only there: the old
 nikhilhv414/medrag repo is no longer used.
-README.md explains the pipeline; PROJECT_REPORT.md is the full write-up with all evaluation tables.
+README.md is the entry page for both projects; docs/ has the setup guide, workflow, short report and interview guide.
+PROJECT_REPORT.md is the full MedRAG write-up with all evaluation tables. `advanced_rag/` is the second project (its working
+copy on the owner's laptop is D:\advanced_rag). `install.py` sets up both on a new computer.
 
 ## Rules (from the owner, always apply)
 - Never print, echo or commit API keys. Keys live only in the git-ignored `.env`; never ask for keys in chat.
   AWS credentials come from the normal AWS chain only.
 - Never push to GitHub without the owner's OK. Ask before downloading models or data.
 - The repo is public and holds the code, `data/` (synthetic + Open-i + MTSamples), `reports/` (evaluation
-  results) and the owner's `LLM_Project_report.md`. `indexes/` (too large for GitHub), `.env` and `users*.json`
+  results) and the owner's `LLM_Project_report.md`. `indexes/` (rebuilt by `install.py` from `data/vectors/`), `.env` and `users*.json`
   stay out of git. Real patient data would need a HIPAA BAA: never load or commit any.
 - Do not edit the owner's `LLM_Project_report.md` / `.pdf`.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
