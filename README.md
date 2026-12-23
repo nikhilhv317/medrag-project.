@@ -48,7 +48,7 @@ Both systems answer only from their own documents and refuse other questions.
 | [Setup and user guide](docs/SETUP_GUIDE.md) | Install, ask questions, commands, settings, problems |
 | [Workflow](docs/WORKFLOW.md) | How both systems work, step by step, with diagrams |
 | [Report](docs/REPORT.md) | Data, methods, results, failed experiments, limits, next steps |
-| [Interview guide](docs/INTERVIEW_GUIDE.md) ([PDF](docs/MedRAG_Interview_Guide.pdf)) | How to explain the projects, with questions and answers |
+| [Interview guide](docs/INTERVIEW_GUIDE.md) ([complete PDF, 112 pages](docs/MedRAG_Interview_Guide.pdf)) | How to explain the projects, with questions and answers |
 | [MedRAG, end to end](END_TO_END_REPORT.md) and [code-level detail](PROJECT_REPORT.md) | Every MedRAG table, experiment and bug fix |
 | [Advanced RAG report](advanced_rag/PROJECT_REPORT.md) | Every Advanced RAG table and experiment |
 
