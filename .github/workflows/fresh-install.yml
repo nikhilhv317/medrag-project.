@@ -22,7 +22,14 @@ jobs:
       - name: Set up both projects
         run: uv run --no-project --python 3.13 install.py
       - name: Ask MedRAG
-        run: .venv/bin/python -m medrag ask "How many stat MRI studies were performed in 2023?" | tee medrag.txt && grep -q 281 medrag.txt
+        run: |
+          .venv/bin/python -m medrag ask "How many stat MRI studies were performed in 2023?" > medrag.txt
+          tail -3 medrag.txt
+          tail -3 medrag.txt | grep -q 281
       - name: Ask Advanced RAG
         working-directory: advanced_rag
-        run: ../.venv/bin/python -m arag ask "Where is NTCP located in the body?" | tee answer.json && grep -q '"found": true' answer.json && grep -qi hepatocyte answer.json
+        run: |
+          ../.venv/bin/python -m arag ask "Where is NTCP located in the body?" > answer.json
+          cat answer.json
+          grep -q '"found": true' answer.json
+          grep -qi hepatocyte answer.json
