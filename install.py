@@ -29,6 +29,8 @@ def main() -> None:
     ap.add_argument("--skip-packages", action="store_true")
     ap.add_argument("--no-llm", action="store_true")
     a = ap.parse_args()
+    if os.name != "nt":
+        os.umask(0o022)  # NLTK (used by LlamaIndex) refuses package files that other accounts could change
     medrag, advanced = a.only != "advanced", a.only != "medrag"
 
     need = ([] if a.skip_packages else ["uv"]) + ([] if a.no_llm else ["ollama"])

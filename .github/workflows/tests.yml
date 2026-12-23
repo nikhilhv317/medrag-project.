@@ -33,7 +33,7 @@ jobs:
           cache: pip
           cache-dependency-path: advanced_rag/requirements.txt
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r requirements.txt
+      - run: umask 022 && pip install -r requirements.txt  # NLTK refuses files that other accounts could change
         working-directory: advanced_rag
       - run: |
           set -o pipefail
