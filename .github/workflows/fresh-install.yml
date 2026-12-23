@@ -1,6 +1,6 @@
 name: fresh install
 
-# Sets up both projects on an empty Linux machine without a graphics card and asks each one a question.
+# Sets up each project on its own empty Linux machine without a graphics card and asks it a question.
 on:
   workflow_dispatch:
   push:
@@ -8,10 +8,18 @@ on:
     paths: [install.py, requirements.txt, advanced_rag/requirements.txt, advanced_rag/arag/setup.py,
             advanced_rag/arag/store.py, medrag/index/store.py, .github/workflows/fresh-install.yml]
 
+defaults:
+  run:
+    shell: bash  # stops at the first failing command, also inside a pipe
+
 jobs:
   install:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [medrag, advanced]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -19,17 +27,26 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - name: Install Ollama
         run: curl -fsSL https://ollama.com/install.sh | sh
-      - name: Set up both projects
-        run: uv run --no-project --python 3.13 install.py
+      - name: Set up the project
+        run: uv run --no-project --python 3.13 install.py --only ${{ matrix.project }} 2>&1 | tee setup.txt
       - name: Ask MedRAG
+        if: matrix.project == 'medrag'
         run: |
-          .venv/bin/python -m medrag ask "How many stat MRI studies were performed in 2023?" > medrag.txt
+          .venv/bin/python -m medrag ask "How many stat MRI studies were performed in 2023?" 2>&1 | tee medrag.txt
           tail -3 medrag.txt
           tail -3 medrag.txt | grep -q 281
       - name: Ask Advanced RAG
+        if: matrix.project == 'advanced'
         working-directory: advanced_rag
         run: |
-          ../.venv/bin/python -m arag ask "Where is NTCP located in the body?" > answer.json
-          cat answer.json
+          ../.venv/bin/python -m arag ask "Where is NTCP located in the body?" 2>&1 | tee answer.json
           grep -q '"found": true' answer.json
           grep -qi hepatocyte answer.json
+      - name: Show the error on the run page
+        if: failure()
+        run: |
+          for f in setup.txt medrag.txt advanced_rag/answer.json advanced_rag/logs_qdrant.txt; do
+            [ -s "$f" ] || continue
+            (echo "$f"; tr '\r' '\n' < "$f" | grep -v '^ *$' | tail -n 30 | cut -c1-300) \
+              | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g;s/^/::error::/'
+          done
