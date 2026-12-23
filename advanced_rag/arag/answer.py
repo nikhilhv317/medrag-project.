@@ -2,21 +2,27 @@
 
     retrieve -> generate -> verify --ok--> done
                    ^          |
-                   |       failed: repair once (the checker's complaints go back to the LLM)
-                   |          |
-                   |       still failed / "not found", first search
-                rewrite <-----+
+                   |       failed / "not found", first search
+                rewrite <-----+        (the best first passages are kept, new ones are added)
                               |
                        failed again -> refuse
 
 The LLM (local Qwen via Ollama, JSON-schema output) must copy exact quotes *before* it answers.
 `verify` is plain code: every quote must occur in the cited source (ignoring case and spacing),
-and every number in the answer must occur in a quote. Anything unverified is never shown.
+and every number in the answer must occur in a quote (or in the question).
+Anything that fails is never shown. A real quote can still be about something else: code cannot see that.
+
+Two optional steps, off by default because neither gave a clear gain on validation (reports/answers_val2_*):
+  repair    : a failed answer goes back to the LLM once, with the checker's complaints
+  relevance : a second LLM call asks whether the quotes answer this exact question
 """
+import hashlib
 import json
+import os
 import re
 import time
 from functools import lru_cache
+from pathlib import Path
 from typing import TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -55,8 +61,19 @@ is not enough. If not, set found to false, quotes to [] and answer to "": refusi
 Only if they do, fix it: copy every quote word for word from the source you cite, cite the right source
 number, and put every number of your answer inside a quote. Return the same JSON format."""
 
+# chosen on saved validation answers (scripts/try_relevance.py)
+RELEVANCE = """You check an answer before it is shown to a doctor. You get a question, quotes, and an answer.
+First write in "asks_for", in a few words, exactly what the question asks for.
+Then set "answers_it" to true only if the quotes themselves state that exact thing and the answer gives it.
+Set it to false if the quotes are about a related but different topic, a different property, or only partly on the subject."""
+
+RELEVANCE_SCHEMA = {"type": "object", "properties": {"asks_for": {"type": "string"}, "answers_it": {"type": "boolean"}},
+                    "required": ["asks_for", "answers_it"]}
+OFF_TOPIC = "the quotes do not answer this exact question"
+
 REFUSAL = "Not found in the documents."
 MAX_PASSAGES = 5
+KEEP_PASSAGES = 3           # after a query rewrite: this many of the first passages stay, the rest are new
 
 
 class State(TypedDict, total=False):
@@ -79,10 +96,27 @@ def _llm(model: str, max_tokens: int, schema_json: str) -> ChatOllama:
     """LangChain chat model: temperature 0, thinking off, output forced to the JSON schema,
     context window set explicitly (Ollama's default is small and silently truncates long prompts)."""
     return ChatOllama(model=model, base_url=OLLAMA_URL, temperature=0, num_ctx=LLM_CTX,
-                      num_predict=max_tokens, format=json.loads(schema_json), reasoning=False)
+                      num_predict=max_tokens, format=json.loads(schema_json), reasoning=False,
+                      keep_alive=os.getenv("ARAG_KEEP_ALIVE", "30m"))
 
 
 def chat(system: str, user: str, schema: dict, model: str = LLM_MODEL, max_tokens: int = 700) -> dict:
+    """One JSON reply. With ARAG_LLM_CACHE set to a folder, identical calls are reused, so evaluation variants
+    that share a step get the same reply (timings are then only valid for the first run)."""
+    path = None
+    if os.getenv("ARAG_LLM_CACHE"):
+        key = json.dumps([model, system, user, schema, max_tokens, LLM_CTX], sort_keys=True)
+        path = Path(os.environ["ARAG_LLM_CACHE"]) / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+    d = _chat(system, user, schema, model, max_tokens)
+    if path and d:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(d), encoding="utf-8")
+    return d
+
+
+def _chat(system: str, user: str, schema: dict, model: str, max_tokens: int) -> dict:
     msg = _llm(model, max_tokens, json.dumps(schema, sort_keys=True)).invoke(
         [SystemMessage(content=system), HumanMessage(content=user)])
     try:
@@ -149,9 +183,27 @@ def verify(draft: dict, passages: list[dict], question: str = "") -> list[str]:
     return probs
 
 
-def generate_checked(question: str, passages: list[dict], repair: bool = True) -> tuple[dict, list[str], int]:
-    """One answer from the given passages, checked; on failure one repair round with the complaints.
-    Returns (draft, problems, llm_calls). Shared by the graph and the oracle evaluation."""
+def on_topic(question: str, draft: dict) -> bool:
+    quotes = "\n".join(f"- {q['text']}" for q in draft["quotes"])
+    d = chat(RELEVANCE, f"Question: {question}\nQuotes:\n{quotes}\nAnswer: {draft['answer'].strip()}",
+             RELEVANCE_SCHEMA, max_tokens=120)
+    return d.get("answers_it") is True  # anything unclear counts as "no"
+
+
+def generate_checked(question: str, passages: list[dict], repair: bool = False,
+                     relevance: bool = False) -> tuple[dict, list[str], int]:
+    """One answer from the given passages, checked: quotes and numbers by code (one repair round on failure),
+    then relevance by a second LLM call. Returns (draft, problems, llm_calls).
+    Shared by the graph and the oracle evaluation."""
+    d, probs, calls = _quoted_answer(question, passages, repair)
+    if relevance and not probs:
+        calls += 1
+        if not on_topic(question, d):
+            probs = [OFF_TOPIC]
+    return d, probs, calls
+
+
+def _quoted_answer(question: str, passages: list[dict], repair: bool) -> tuple[dict, list[str], int]:
     user = prompt(question, passages)
     d = chat(SYSTEM, user, SCHEMA)
     probs = verify(d, passages, question)
@@ -176,16 +228,25 @@ def resources(cfg: Config = DEFAULT_RETRIEVAL):
     return Retriever(cfg, chunks), chunks, chunking.parent_text(parents, docs)
 
 
-def build_graph(cfg: Config = DEFAULT_RETRIEVAL, repair: bool = True):
+def merge_passages(first: list[str], new: list[str]) -> list[str]:
+    """Passages after a query rewrite: the best first ones stay (the rewrite often loses the evidence),
+    then unseen new ones, then the remaining first ones if there is still room."""
+    keep = first[:KEEP_PASSAGES]
+    return list(dict.fromkeys(keep + [p for p in new if p not in first] + first))[:MAX_PASSAGES]
+
+
+def build_graph(cfg: Config = DEFAULT_RETRIEVAL, repair: bool = False, relevance: bool = False):
     def retrieve(s: State) -> State:
         retr, chunks, ptext = resources(cfg)
         excl = [set(s["exclude"])] if s.get("exclude") else None
         rows, _ = retr.search_batch([s.get("query") or s["question"]], s["dataset"], exclude=excl)
         pids = to_parents(rows[0], chunks, MAX_PASSAGES)
+        if s.get("passages"):
+            pids = merge_passages([p["parent_id"] for p in s["passages"]], pids)
         return {"passages": [{"n": i + 1, "parent_id": p, "text": ptext[p]} for i, p in enumerate(pids)]}
 
     def generate(s: State) -> State:
-        d, probs, n = generate_checked(s["question"], s["passages"], repair)
+        d, probs, n = generate_checked(s["question"], s["passages"], repair, relevance)
         return {"draft": d, "problems": probs, "calls": s.get("calls", 0) + n}
 
     def rewrite(s: State) -> State:

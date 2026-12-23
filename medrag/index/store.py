@@ -44,6 +44,19 @@ def _remove_old_builds(path: Path, version: str) -> None:
                 pass
 
 
+def shipped_vectors(embedder: Embedder, data_dir: Path) -> dict[str, np.ndarray] | None:
+    """Ready-made bge-small vectors from data/vectors (in git), by chunk_id, so a new computer need not embed
+    121,335 chunks. chunk_id is a hash of the chunk text: a changed chunk is simply embedded again."""
+    files = sorted((data_dir / "vectors").glob("bge-small_*.npz"))
+    if not files or (embedder.name, embedder.model) != ("sentence-transformers", "BAAI/bge-small-en-v1.5"):
+        return None
+    out: dict[str, np.ndarray] = {}
+    for f in files:
+        z = np.load(f)
+        out |= dict(zip(z["ids"].tolist(), z["vectors"].astype(np.float32)))
+    return out
+
+
 def build(chunks: pd.DataFrame, embedder: Embedder, path: Path, batch: int = 256, reuse: dict[str, np.ndarray] | None = None) -> dict:
     """`reuse` maps chunk_id -> vector from another index of the same embedder (benchmarks build subsets of the main index)."""
     path.mkdir(parents=True, exist_ok=True)

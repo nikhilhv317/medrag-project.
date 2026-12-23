@@ -1,0 +1,7 @@
+{
+ "strategy": "parent",
+ "embedder": "bge-m3",
+ "chunks": 81330,
+ "parts": 4,
+ "search_text_sha256": "4199ad869be86f97217f0dbfb4b58ac00c50dc2020e0d51a6884d0109afff4bc"
+}

@@ -30,11 +30,13 @@ NO_RAG_SCHEMA = {"type": "object", "properties": {"found": {"type": "boolean"}, 
                  "required": ["found", "answer"]}
 
 
-def sample(n_answerable: int, n_unanswerable: int, split: str = "test") -> pd.DataFrame:
+def sample(n_answerable: int, n_unanswerable: int, split: str = "test", skip: int = 0) -> pd.DataFrame:
+    """Fixed random order; `skip` leaves out questions already used by an earlier run."""
     _, qs = data.load()
     q = qs[(qs.dataset == "covidqa") & (qs.split == split)].reset_index(drop=True)
     idx = list(range(len(q)))
     random.Random(SEED).shuffle(idx)
+    idx = idx[skip:]
     a = q.iloc[idx[:n_answerable]].assign(set="answerable")
     u = q.iloc[idx[n_answerable:n_answerable + n_unanswerable]].assign(set="unanswerable")
     return pd.concat([a, u], ignore_index=True)
@@ -45,7 +47,8 @@ def _gold_parent(q, parents: pd.DataFrame) -> str:
     return p.iloc[0].parent_id
 
 
-def run_item(q, mode: str, graph, ptext: dict, parents: pd.DataFrame, repair: bool = True) -> dict:
+def run_item(q, mode: str, graph, ptext: dict, parents: pd.DataFrame, repair: bool = False,
+             relevance: bool = False) -> dict:
     t = time.time()
     if mode == "no_rag":
         d = answer.chat(NO_RAG, f"Question: {q.question}", NO_RAG_SCHEMA, max_tokens=200)
@@ -55,7 +58,7 @@ def run_item(q, mode: str, graph, ptext: dict, parents: pd.DataFrame, repair: bo
     if mode == "oracle":
         pid = _gold_parent(q, parents)
         passages = [{"n": 1, "parent_id": pid, "text": ptext[pid]}]
-        d, probs, calls = answer.generate_checked(q.question, passages, repair)
+        d, probs, calls = answer.generate_checked(q.question, passages, repair, relevance)
         ok = not probs
         return dict(found=ok, answer=d.get("answer", "").strip() if ok else answer.REFUSAL,
                     quotes=[x["text"] for x in d.get("quotes", [])] if ok else [], why=probs,
@@ -68,7 +71,7 @@ def run_item(q, mode: str, graph, ptext: dict, parents: pd.DataFrame, repair: bo
 
 def evaluate(name: str, modes=("rag",), n_answerable: int = 150, n_unanswerable: int = 100,
              cfg=answer.DEFAULT_RETRIEVAL, use_judge: bool = True, split: str = "test",
-             repair: bool = True) -> dict:
+             repair: bool = False, relevance: bool = False, skip: int = 0) -> dict:
     out = REPORTS / f"answers_{name}"
     out.mkdir(parents=True, exist_ok=True)
     path = out / "results.jsonl"
@@ -81,9 +84,9 @@ def evaluate(name: str, modes=("rag",), n_answerable: int = 150, n_unanswerable:
     chunks, parents = chunking.load("parent")
     ptext = chunking.parent_text(parents, docs)
     pidx = parents.set_index("parent_id")
-    graph = answer.build_graph(cfg, repair)
+    graph = answer.build_graph(cfg, repair, relevance)
     judge = Judge() if use_judge else None
-    items = sample(n_answerable, n_unanswerable, split)
+    items = sample(n_answerable, n_unanswerable, split, skip)
     with path.open("a", encoding="utf-8") as f:
         for mode in modes:
             for q in items.itertuples():
@@ -92,7 +95,7 @@ def evaluate(name: str, modes=("rag",), n_answerable: int = 150, n_unanswerable:
                 key = (q.qid, q.set, mode)
                 if key in done:
                     continue
-                r = run_item(q, mode, graph, ptext, parents, repair)
+                r = run_item(q, mode, graph, ptext, parents, repair, relevance)
                 rec = dict(qid=q.qid, set=q.set, mode=mode, question=q.question, gold=q.answer, **r)
                 if q.set == "answerable":
                     rec["evidence_in_context"] = metrics.evidence_hit(r["passages"], pidx, q) if r["passages"] else None

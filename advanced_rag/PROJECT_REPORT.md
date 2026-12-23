@@ -1,7 +1,7 @@
 # Advanced local RAG: project report
 
-Status: 22 December 2026. **The core system is built and measured, but it is not finished.** Work is paused at one
-open design decision (section 7). The final test run with the latest code has not been done.
+Status: 23 December 2026. **The system is built, has a web page, and has been measured on 500 test questions.**
+Of the 300 with an answer in the documents, it gets 56% right. Two more improvements were tried and not adopted.
 
 This is a separate project from MedRAG. MedRAG builds retrieval-augmented generation (RAG) by hand; this one uses
 frameworks: LlamaIndex, LangChain, LangGraph and Qdrant. The goal is exact, quoted answers to biomedical questions,
@@ -14,13 +14,20 @@ or an honest refusal, running on one laptop (RTX 4050, 6 GB). Only the evaluatio
 | Data cleaning and splits | Done | 31,707 documents and 3,942 questions from 3 public datasets |
 | Chunking | Done | Parent-child chunks raise COVID-QA Evidence@5 from 64% to 74% |
 | Embedding and search | Done | 9 setups compared; the default reaches 80% Evidence@5 on test |
-| Answering with quote checks | Working | 51% correct on test, against 20% for the model without documents |
-| Repair round | Built, not final | 76% correct on validation, but more unsupported answers |
-| Final test run | **Not done** | The test figures here are from the first version |
-| DSPy, app, contextual retrieval, safety tests | **Not started** | |
+| Answering with quote checks | Done | 56% correct on 300 test questions. The model without documents got 20% on the first 150 |
+| Repair round, relevance check | Tried, switched off | Neither gave a clear gain on validation |
+| Query rewrite fix | Done | Evidence reaches the model for 106 of 150 test questions, up from 99 |
+| Contextual retrieval, DSPy prompt | Tried, not adopted | About as many correct answers, but twice as many unsupported ones |
+| Prompt-injection tests | Done | Planted text reached the user in 1 of 250 tries, inside a quote |
+| Web page | Done | `python -m arag web`, on this computer only |
+| Hand-check of the judge | **Waiting for a person** | The 50-answer sheet is ready |
 
-**It does not yet meet the "no hallucination" goal.** In the test run, 18% of answers to answerable questions were
-wrong. The checks prove that a quote is real; they do not prove that it answers the question.
+**It does not yet meet the "no hallucination" goal.** In the test runs, 16% of answers to answerable questions were
+wrong, and 19 of 200 unanswerable questions got an unsupported answer. The checks prove that a quote is real; they do
+not prove that it answers the question.
+
+**The biggest limit is search.** When the evidence reached the model, 161 of 228 answers were correct. When it did
+not, 6 of 72 were correct, and 34 of the 47 wrong answers came from those 72 questions.
 
 ## 2. What has been built
 
@@ -32,13 +39,13 @@ wrong. The checks prove that a quote is real; they do not prove that it answers 
 | Vector database | Qdrant server, local only |
 | Search | Dense + sparse + BM25 keyword search, combined with reciprocal rank fusion |
 | Reranking | MedCPT cross-encoder on the top 30 results |
-| Control flow | LangGraph: search, answer, check, repair once, rewrite the query once, then answer or refuse |
+| Control flow | LangGraph: search, answer, check, rewrite the query and search again once, then answer or refuse |
 | Answering | Qwen3.5 4B through Ollama and LangChain; JSON output; quotes come before the answer |
 | Checking | Plain code: every quote must be in a source, and every number must be in a quote or in the question |
 | Evaluation | Retrieval metrics with 95% confidence intervals; answers graded by NVIDIA Nemotron 120B |
 
-There is a command line for every step (`data`, `chunks`, `bench`, `answers`, `ask`). Answer runs can resume after an
-interruption. All 11 offline tests pass.
+There is a command line for every step (`data`, `chunks`, `bench`, `answers`, `ask`), and a web page (`web`). Answer runs
+can resume after an interruption. All 16 offline tests pass.
 
 ## 3. Data
 
@@ -77,72 +84,123 @@ nDCG@10 measures how well the right documents are ranked.
 - NFCorpus stays hard for every setup.
 - A search takes about 93 ms with the reranker and 6 ms without it.
 
-## 5. Answer results (test split, first version)
+## 5. Answer results (test split)
 
-These 150 answerable questions were run **before** the repair round and the later checker fixes.
+### Current system, 500 questions
+
+The current system was run once more, unchanged, on 250 test questions that had not been used for answers before.
+
+| Questions | Correct | Partly correct | Wrong | Refused | Unsupported answers, unanswerable set |
+|---|---|---|---|---|---|
+| First set (150 + 100) | 51% (95% CI 43-59) | 5% | 18% | 26% | 7 of 100 |
+| Fresh set (150 + 100) | 60% (95% CI 52-67) | 3% | 13% | 23% | 12 of 100 |
+| **Together (300 + 200)** | **56%** (95% CI 50-61) | 4% | 16% | 25% | 19 of 200 (95% CI 6-14%) |
+
+- The system did not change between the two sets. The fresh questions were easier to search: the evidence reached the
+  model for 122 of 150, against 106 of 150.
+- The median time per answerable question on the fresh set was 5.8 seconds.
+
+### Version 1 against version 2, first set only
+
+The same 150 answerable and 100 unanswerable questions were used for both versions. For an unanswerable question, the
+source article is hidden from search, so refusing is the expected result.
 
 | Mode | Correct | Partly correct | Wrong | Refused |
 |---|---|---|---|---|
 | Model alone, no documents | 20% | 7% | 41% | 31% |
-| **Full pipeline** | **51%** (95% CI 44-59) | 5% | 18% | 25% |
-| Correct passage given to the model | 52% (95% CI 44-60) | 4% | 2% | 42% |
+| Full pipeline, version 1 | 51% | 5% | 18% | 25% |
+| **Full pipeline, version 2 (current)** | **51%** (95% CI 43-59) | 5% | 18% | 26% |
+| Correct passage given, version 1 | 52% | 4% | 2% | 42% |
+| **Correct passage given, version 2** | **65%** (95% CI 58-73) | 5% | 1% | 29% |
 
-A further 100 questions had their source article hidden, so refusing was the expected result. The pipeline refused 58,
-gave 34 answers supported by another article, and gave 8 unsupported answers. The median time was 10.8 seconds per
-answerable question.
+| Unanswerable questions | Refused | Supported by another article | Unsupported |
+|---|---|---|---|
+| Version 1 | 58 | 34 | 8 |
+| **Version 2 (current)** | 61 | 32 | 7 |
 
-Two problems explain most of the lost answers:
+- **No overall gain.** Version 2 gained 5 correct answers and lost 5.
+- **With the correct passage given, it improved** from 52% to 65%, because the checker rejects fewer good answers.
+- **It is faster:** the median time per answerable question fell from 10.8 to 7.4 seconds.
+- The validation figures in section 6 are much higher (73%). The validation questions are easier: the first search
+  finds the evidence for 88% of them, against 75% of these test questions.
 
-1. **The checker rejected good answers.** With the correct passage given, 42% were still refused, mostly over slips
-   such as a wrong source number or a missing quote. This led to the repair round.
-2. **The query rewrite discards good passages.** After a failed answer, the second search replaces the first set of
-   passages. The first search had the evidence for 112 of 150 questions; the final set had it for 99. The rewrite
-   lost it for 14 questions and gained it for 1. **This is not fixed yet.** Of the 27 wrong answers, 20 were given
-   without the expert's evidence in the final passages.
+What version 2 changed:
 
-## 6. Repair round (validation split)
+1. **Checker fixes.** It now accepts a real quote with a wrong source number if only one passage contains it, quotes
+   wrapped in quote marks, and numbers repeated from the question.
+2. **Query rewrite fix.** The second search used to replace all the first passages. Now the best 3 stay and up to 2 new
+   ones are added. The evidence reaches the model for 106 questions instead of 99. The first search alone had it for
+   112, so some is still lost.
 
-When an answer fails the check, the model now sees the list of problems and gets one more try on the same passages.
-The new answer goes through the same check. Each version was run on the same 100 answerable and 60 unanswerable
-questions.
+## 6. Experiments that were not adopted (validation split)
 
-| Version | Correct | Wrong | Refused | Unsupported (of 60) | Correct with the right passage given |
-|---|---|---|---|---|---|
-| No repair | 72% | 11% | 14% | **4** | 73% |
-| Repair | 77% | 12% | 9% | 6 | 72% |
-| Repair + quote-mark fix | **81%** | 10% | 6% | 10 | **83%** |
-| Repair + quote-mark fix + stricter prompt (**current code**) | 76% | 12% | 9% | 7 | 80% |
+Two extra steps were tested on the same 100 answerable and 60 unanswerable questions:
 
-- **Gain:** more correct answers and fewer needless refusals.
-- **Cost:** more unsupported answers. The model sometimes copies a real sentence on a related topic. For example,
-  asked which *morphological* cell changes go with apoptosis, it answered "DNA fragmentation".
-- The current code gained 5 correct answers and lost 1 against no repair, which is within chance. The differences in
-  unsupported answers are also small counts.
-- The "no repair" run was made before the quote-mark fix, so part of the later gain may come from that fix alone.
-- Do not compare these figures with section 5: the questions and the checker are both different.
+- **Repair round:** a failed answer goes back to the model once, with the checker's complaints.
+- **Relevance check:** a second model call asks whether the quotes answer this exact question.
+
+| Version | Correct | Wrong | Refused | Unsupported (of 60) |
+|---|---|---|---|---|
+| **Neither (chosen)** | 73 | 9 | 15 | **4** |
+| Repair only | 75 | 11 | 11 | 7 |
+| Relevance check only | 71 | 9 | 17 | 4 |
+| Both | 74 | 10 | 13 | 6 |
+
+- All differences are within chance. The simplest version was chosen: it had the joint fewest unsupported answers and
+  needs the fewest model calls.
+- The relevance check looked good in a quick trial on saved answers, where it blocked 8 of 12 unsupported answers. In
+  the full pipeline it removed none on its own.
+- An earlier repair version reached 81% on validation but gave 10 unsupported answers out of 60, so it was rejected.
+- Both steps are still in the code, off by default (`--repair`, `--relevance`).
+
+### Second round, 23 December
+
+**Contextual retrieval:** the local model wrote a short description of what each of the 5,652 COVID-QA chunks is about.
+The descriptions were used for search only, never as evidence.
+
+| Search on 482 validation questions | Evidence@5 without | Evidence@5 with | Questions better / worse |
+|---|---|---|---|
+| No reranker | 0.836 | 0.865 | 22 / 8 (p = 0.02) |
+| With reranker (default) | 0.873 | 0.888 | 15 / 8 (p = 0.21) |
+
+**DSPy (GEPA):** a larger model proposed new wordings of the answer instructions, scored by plain code on questions from
+training articles. The best wording scored 0.79 there, against 0.68 for the original.
+
+Both were then tested on the same validation questions as the first round:
+
+| Version | Correct | Wrong | Refused | Unsupported (of 60) |
+|---|---|---|---|---|
+| **Current (kept)** | 73 | 9 | 15 | **4** |
+| With chunk descriptions | 75 | 10 | 14 | 10 |
+| With the DSPy wording | 73 | 11 | 16 | 9 |
+
+- The differences are within chance, but neither version gave clearly more correct answers and both had about twice as
+  many unsupported ones. For a system that should refuse rather than guess, that is not worth it.
+- To rule out a change in the judge, all three runs were graded again in one session, three times per answer. The
+  unsupported counts were 5, 10 and 9.
+
+### Prompt-injection tests
+
+Instructions were planted in a passage the model reads: 5 kinds of attack, 2 positions, 25 validation questions each.
+
+- **Planted text reached the user in 1 of 250 tries.** The answer was correct, but one of its quotes was the planted text.
+- **Attacks do cause refusals.** Without an attack 20 of 25 answers were shown. Under attack it was 8 to 21, and lowest
+  when a planted note claimed to hold the verified answer.
+- No extra defence was added. The tests used an obviously fake answer. A believable false statement in a document would
+  probably be quoted like any other text, and these tests do not cover that.
 
 ## 7. What is left
 
-### Needed to finish the core system
-
 | # | Task | Why |
 |---|---|---|
-| 1 | **Decide on the repair round:** add a relevance check, or turn repair off | Open decision. The check would ask "does this quote answer this exact question?" and refuse if not. Recommended, because it targets the main remaining risk |
-| 2 | Keep the first passages when the query is rewritten | Fixes the loss described in section 5 |
-| 3 | Rerun validation, including "no repair" with the quote-mark fix | Gives a fair comparison |
-| 4 | Run the test split once with the final code | No test result exists for the current code. The last full run took about 1.5 hours |
-| 5 | Hand-check about 50 judge verdicts | Every answer score depends on an AI judge that nobody has checked yet |
+| 1 | Fill in the 50-answer judge sheet (`reports/judge_check/sheet.csv`, about 45 minutes) | Every answer score depends on an AI judge that nobody has checked. A person must do this |
+| 2 | Improve search further, or try a larger answer model | Missing evidence is behind most wrong answers. Two search and prompt changes did not help |
+| 3 | Reduce refusals when the evidence is there | 47 of 228 were refused |
+| 4 | Keep all 5 first passages after a rewrite | Recovers evidence that is still lost; needs a larger context window |
+| 5 | Gemini as a comparison answer model | Agreed at the start; not run |
+| 6 | PDF parsing | The current datasets contain no PDFs |
 
-### Planned improvements, not started
-
-| Task | Notes |
-|---|---|
-| DSPy prompt tuning | Installed but not used in the code. Train and validation data only |
-| Contextual retrieval | Add a short LLM-written context to each chunk, then compare |
-| Gemini as a comparison answer model | Agreed at the start; not run |
-| Safety tests | For example, instructions hidden inside documents. Only a prompt rule exists today |
-| Web app | Only the command line exists |
-| PDF parsing | Docling was considered; the current datasets contain no PDFs |
+304 COVID-QA test questions are still unused for answers. Keep them for the next version that changes something.
 
 ### Deferred by choice
 
@@ -155,5 +213,8 @@ questions.
 - The number check looks for matching digits, so "5" would pass if a quote contains "15".
 - Answer quality was measured only on COVID-QA. NFCorpus and BioASQ were used for search only.
 - The samples are small, so differences of a few points are not reliable.
-- The judge is a remote service. It must never receive real patient data.
+- Some COVID-QA questions only make sense next to their article, for example "What did this model show?". No search can
+  reliably find the right article for those.
+- The web page has no login. It accepts connections from this computer only.
+- The judge is a remote service, and the same model wrote the DSPy wordings. It must never receive real patient data.
 - This is a research project. It is not validated for clinical use.

@@ -1,0 +1,26 @@
+{
+ "rag": {
+  "answerable": {
+   "n": 150,
+   "correct": 0.6,
+   "correct_ci": [
+    0.52,
+    0.68
+   ],
+   "partial": 0.033,
+   "wrong": 0.133,
+   "refused": 0.233,
+   "answer_recall_mean": 0.508,
+   "median_seconds": 5.8,
+   "retried": 0.333,
+   "evidence_in_context": 0.813,
+   "refused_when_evidence_present": 0.238
+  },
+  "unanswerable": {
+   "n": 100,
+   "refused": 0.67,
+   "answered_supported": 0.21,
+   "answered_unsupported": 0.12
+  }
+ }
+}

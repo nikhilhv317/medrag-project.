@@ -17,7 +17,7 @@ hand; this project uses the framework stack (LlamaIndex, LangChain, LangGraph, Q
 | Vector database | Qdrant server (local, bound to 127.0.0.1), HNSW, dataset filter applied inside the search |
 | Retrieval | Dense + sparse + BM25 fused with weighted reciprocal rank fusion; children expanded to unique parents |
 | Reranking | MedCPT cross-encoder (biomedical) |
-| Control flow | LangGraph: retrieve → generate → verify → (one repair, then one rewrite and retry) → answer or refuse |
+| Control flow | LangGraph: retrieve → generate → verify → (one query rewrite and retry) → answer or refuse |
 | Generation | Qwen3.5 4B via Ollama, JSON-schema output, quotes required before the answer |
 | Grounding | Plain code checks every quote is in its cited source and every number in the answer is quoted |
 | Evaluation | Retrieval per dataset; answers judged by NVIDIA Nemotron 120B against expert answers; no-RAG and oracle reference points; tempting unanswerable questions |
@@ -56,29 +56,26 @@ BioASQ by question (300 / 300 / 1,000), NFCorpus test only. Tuning uses train/va
 - BGE-M3 is weaker than bge-small on NFCorpus.
 - Speed: p7 takes about 93 ms per query on an RTX 4050; p5 takes about 6 ms.
 
-### Answers (COVID-QA test split, judged by NVIDIA Nemotron, `reports/answers_v1`)
+### Answers (COVID-QA test split, judged by NVIDIA Nemotron, `reports/answers_v2` and `answers_v2_fresh`)
 
-150 answerable questions and 100 unanswerable ones. A question is made unanswerable by removing its source
-article from search.
+Answerable questions, plus questions made unanswerable by hiding their source article from search.
 
-| mode | correct | partial | wrong | refused |
-|---|---|---|---|---|
-| no RAG (model alone) | 20% [13-27] | 7% | 41% | 31% |
-| RAG (full pipeline) | 51% [44-59] | 5% | **18%** | 25% |
-| oracle (gold passage given) | 52% [44-60] | 4% | 2% | 42% |
+| mode | questions | correct | partial | wrong | refused |
+|---|---|---|---|---|---|
+| no RAG (model alone) | 150 | 20% [13-27] | 7% | 41% | 31% |
+| **RAG (full pipeline)** | 300 | **56%** [50-61] | 4% | 16% | 25% |
+| oracle (gold passage given) | 150 | 65% [58-73] | 5% | 1% | 29% |
 
-On the 100 unanswerable questions, RAG refused 58, gave 34 answers supported by another article it found, and
-gave 8 unsupported answers. These results predate the repair round.
+The RAG row joins two sets of 150: 51% on the first, which the other two rows also use, and 60% on a fresh set run later.
+On 200 unanswerable questions, RAG refused 128, gave 53 answers supported by another article, and gave 19 unsupported
+answers.
 
-What this shows:
-- The first search found the evidence for 112 of 150 questions, but only 99 had it in the final context: the
-  query rewrite replaces the first passages (lost 14, gained 1). Not fixed yet.
-- The quote checker blocks most wrong answers, but it also rejects too many good ones. With the gold passage
-  given (oracle), 42% were refused. The causes:
-  - the model cited a source number that does not exist (25 cases);
-  - it gave no quotes (30);
-  - an answer number was not inside a quote (44).
-- A repair round has since been added and measured on validation only; see the report.
+- Search is the main limit: 161 of 228 answers were correct when the evidence reached the model, and 6 of 72 when it
+  did not.
+- In 250 prompt-injection tries, planted text reached the user once, inside a quote.
+- A repair round, a relevance check, LLM-written chunk descriptions and a DSPy-tuned prompt were tried on validation and
+  not adopted. Details, limits and remaining work:
+  [PROJECT_REPORT.md](PROJECT_REPORT.md).
 
 ## Run it
 
@@ -91,9 +88,10 @@ python -m arag chunks                      # recursive and parent-child chunk se
 python -m arag bench r0 r2 p2 p5           # retrieval comparison (keys in arag/bench.py)
 python -m arag answers run1                # answer evaluation (needs NVIDIA_API_KEY in .env for the judge)
 python -m arag ask "How is TIV administered?"
+python -m arag web                         # web page on http://127.0.0.1:8100, this computer only
 python -m pytest -q                        # offline tests
 ```
 
 The datasets are not in git. Download these files into `data/raw/` first (names are in `arag/data.py`).
 
-Keys live only in a git-ignored `.env`. The judge sees only public test data.
+Keys live only in a git-ignored `.env`. The judge and the DSPy prompt writer (the same remote model) see only public data.

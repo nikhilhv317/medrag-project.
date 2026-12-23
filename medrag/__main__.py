@@ -83,7 +83,7 @@ def cmd_documents(a):
 
 def cmd_index(a):
     from medrag.data import store
-    from medrag.index.store import build
+    from medrag.index.store import build, shipped_vectors
     from medrag.ingest.documents import build_chunks
     from medrag.providers.embeddings import get_embedder
 
@@ -92,7 +92,8 @@ def cmd_index(a):
     chunks = build_chunks(store.read_all("clean"), a.max_words)
     print(f"{len(chunks):,} chunks ({(chunks['doc_type'] == 'study').sum():,} study, {(chunks['doc_type'] == 'patient').sum():,} patient) in {time.time() - t0:.0f}s")
     path = s.index_path(a.embed_provider, a.embed_model)
-    manifest = build(chunks, get_embedder(a.embed_provider, a.embed_model), path)
+    embedder = get_embedder(a.embed_provider, a.embed_model)
+    manifest = build(chunks, embedder, path, reuse=shipped_vectors(embedder, s.data_dir) if not (path / "manifest.json").exists() else None)
     print(json.dumps(manifest, indent=2))
 
 

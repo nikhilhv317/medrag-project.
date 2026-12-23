@@ -1,0 +1,46 @@
+[
+ {
+  "config": "p5 + LLM-written chunk descriptions",
+  "split": "val",
+  "covidqa": {
+   "ndcg10": 0.8599,
+   "recall10": 0.9523,
+   "mrr10": 0.8306,
+   "evidence5": 0.8651,
+   "ndcg10_ci": [
+    0.837,
+    0.885
+   ],
+   "n": 482,
+   "ms_per_query": 4.0,
+   "evidence5_ci": [
+    0.834,
+    0.894
+   ]
+  },
+  "key": "c5",
+  "wall_s": 72
+ },
+ {
+  "config": "p7 + LLM-written chunk descriptions",
+  "split": "val",
+  "covidqa": {
+   "ndcg10": 0.8667,
+   "recall10": 0.9544,
+   "mrr10": 0.8386,
+   "evidence5": 0.888,
+   "ndcg10_ci": [
+    0.844,
+    0.891
+   ],
+   "n": 482,
+   "ms_per_query": 86.8,
+   "evidence5_ci": [
+    0.861,
+    0.915
+   ]
+  },
+  "key": "c7",
+  "wall_s": 43
+ }
+]

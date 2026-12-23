@@ -1,0 +1,8 @@
+{
+  "retrieval.documents.mrr": 0.9463,
+  "retrieval.documents.recall": 0.9875,
+  "retrieval.easy.mrr": 1.0,
+  "retrieval.easy.recall": 1.0,
+  "retrieval.hard.mrr": 0.9235,
+  "retrieval.hard.recall": 0.9872
+}

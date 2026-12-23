@@ -24,6 +24,9 @@ PRESETS = {
     "p6": Config("parent", "qwen3-emb", bm25=1, label="parent-child + Qwen3-Embedding + BM25"),
     "p7": Config("parent", "bge-m3", sparse=1, bm25=1, rerank=True,
                  label="parent-child + BGE-M3 dense + sparse + BM25 + MedCPT rerank"),
+    # COVID-QA only
+    "c5": Config("context", "bge-m3", sparse=1, bm25=1, label="p5 + LLM-written chunk descriptions"),
+    "c7": Config("context", "bge-m3", sparse=1, bm25=1, rerank=True, label="p7 + LLM-written chunk descriptions"),
 }
 
 
@@ -65,7 +68,7 @@ def compare(keys: list[str], split: str = "test") -> str:
     sums, frames = [], []
     for k in keys:
         t = time.time()
-        s, df = run(PRESETS[k], split)
+        s, df = run(PRESETS[k], split, ("covidqa",)) if PRESETS[k].strategy == "context" else run(PRESETS[k], split)
         s["key"], s["wall_s"] = k, round(time.time() - t)
         sums.append(s)
         frames.append(df.assign(key=k))

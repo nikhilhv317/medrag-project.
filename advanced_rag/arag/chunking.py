@@ -61,6 +61,11 @@ def save(chunks: pd.DataFrame, parents: pd.DataFrame, strategy: str) -> None:
 
 
 def load(strategy: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """`context` = the parent strategy with an LLM-written description added to the search text (COVID-QA only)."""
+    if strategy == "context":
+        from arag import context
+        chunks, parents = load("parent")
+        return context.apply(chunks, context.load()), parents
     return (pd.read_parquet(CHUNKS / f"{strategy}_chunks.parquet"),
             pd.read_parquet(CHUNKS / f"{strategy}_parents.parquet"))
 

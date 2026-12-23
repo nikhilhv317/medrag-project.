@@ -74,18 +74,19 @@ class Retriever:
     def search_batch(self, questions: list[str], dataset: str,
                      exclude: list[set[str]] | None = None) -> tuple[list[list[int]], float]:
         """Ranked chunk rows per question (best first) and the mean seconds per question.
-        `exclude[i]`: documents hidden from question i."""
+        `dataset="all"` searches every collection. `exclude[i]`: documents hidden from question i."""
         cfg, t0 = self.cfg, time.time()
+        only = None if dataset == "all" else dataset
         lists: list[list[tuple[float, list[int]]]] = [[] for _ in questions]
         if self.collection:
             q = self.emb.encode_queries(questions)
             res = store.search_batch(self.collection, q.dense if cfg.dense else None,
-                                     q.sparse if cfg.sparse else None, dataset, cfg.candidates, exclude=exclude)
+                                     q.sparse if cfg.sparse else None, only, cfg.candidates, exclude=exclude)
             for kind, w in (("dense", cfg.dense), ("sparse", cfg.sparse)):
                 for i, hits in enumerate(res.get(kind, [])):
                     lists[i].append((w, [p for p, _ in hits]))
         if cfg.bm25:
-            part = self.chunks[self.chunks["dataset"] == dataset]
+            part = self.chunks[self.chunks["dataset"] == only] if only else self.chunks
             r, rows, stemmer = _bm25(cfg.strategy, dataset, tuple(part.index), tuple(part["search_text"]))
             qt = bm25s.tokenize(questions, stopwords="en", stemmer=stemmer, show_progress=False)
             extra = 200 if exclude else 0  # fetch more, then drop hidden documents

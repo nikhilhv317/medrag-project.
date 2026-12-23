@@ -17,3 +17,8 @@ data/documents/*.csv
 
 # Users and password hashes (USERS_FILE)
 users*.json
+reports/audit.jsonl
+reports/metrics.jsonl
+reports/*.log
+CLAUDE.local-backup.md
+.claude/
