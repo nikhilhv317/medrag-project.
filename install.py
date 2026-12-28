@@ -20,7 +20,9 @@ VENV_PY = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/py
 
 def run(*cmd, cwd=ROOT) -> None:
     print(">", *cmd, flush=True)
-    subprocess.run([str(c) for c in cmd], cwd=cwd, check=True, env=os.environ | {"PYTHONUTF8": "1"})
+    # uv normally hard-links package files from its cache; NLTK (used by LlamaIndex) refuses to open linked files
+    env = os.environ | {"PYTHONUTF8": "1", "UV_LINK_MODE": "copy"}
+    subprocess.run([str(c) for c in cmd], cwd=cwd, check=True, env=env)
 
 
 def main() -> None:
