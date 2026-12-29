@@ -1,8 +1,8 @@
 # Setup and user guide
 
-How to run both projects on another computer. The setup was tested on Windows from a clean copy of this repository. GitHub
-also installs each project on an empty Linux machine and asks it a question whenever the installer changes:
-[latest results](https://github.com/nikhilhv317/medrag-project./actions/workflows/fresh-install.yml).
+How to run both projects on another computer. The setup was tested on Windows from a clean copy of this repository. On
+GitHub, each project was also installed on an empty Linux machine and asked a question. That check is started by hand:
+[results](https://github.com/nikhilhv317/medrag-project./actions/workflows/fresh-install.yml).
 
 ## 1. What you need
 

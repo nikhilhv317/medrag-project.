@@ -1,12 +1,9 @@
 name: fresh install
 
 # Sets up each project on its own empty Linux machine without a graphics card and asks it a question.
+# Paused: it never starts by itself. To run it: Actions > fresh install > Run workflow.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [install.py, requirements.txt, advanced_rag/requirements.txt, advanced_rag/arag/setup.py,
-            advanced_rag/arag/store.py, medrag/index/store.py, .github/workflows/fresh-install.yml]
 
 defaults:
   run:
